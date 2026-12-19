@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { Router } from './Router';
 import { findFiles } from './Workspace';
-import { fireGotoSymbolEvent } from './Locator';
+import { openLocation } from './Locator';
 import { RouteItem } from './RouteItem';
 import { LogManager } from './LogManager';
 
@@ -53,19 +53,15 @@ export default async function () {
 		}
 
 		if (place.path) {
-			place.uris = await findFiles('**/' + place.path);
+			place.uris = await findFiles('**/' + place.path, null);
 		}
 
-		if (place.location) {
-			fireGotoSymbolEvent(place);
-		}
-
-		if (1 === place.uris.length) {
-			await vscode.commands.executeCommand('vscode.open', vscode.Uri.file(place.uris[0].fsPath));
-			return;
-		}
-
-		await vscode.commands.executeCommand('workbench.action.quickOpen', place.path);
+		await openLocation({
+			path: place.path,
+			uris: place.uris.map(uri => uri.toString()),
+			location: place.location,
+			locations: Object.fromEntries(place.locations ?? []),
+		});
 	});
 
 	quickPick.show();

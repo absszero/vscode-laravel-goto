@@ -16,8 +16,8 @@ export function createFileSystemWatcher(glob: string) {
  * locate files
  *
  */
-export async function findFiles(glob: string, maxResults = MAX_RESULTS) {
-	return await vscode.workspace.findFiles(glob, excludes, maxResults);
+export async function findFiles(glob: string, maxResults: number | null = MAX_RESULTS) {
+	return await vscode.workspace.findFiles(glob, excludes, maxResults ?? undefined);
 }
 
 export async function findFolder(glob: string): Promise<string> {

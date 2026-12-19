@@ -5,7 +5,16 @@ import { Place } from './Place';
 import { findFiles } from './Workspace';
 import { Selection } from './Selection';
 
-let event: vscode.Disposable | null;
+export interface OpenLocationArgs {
+	path: string;
+	uris: string[];
+	location: string;
+	locations?: Record<string, string>;
+}
+
+function findPlaceFiles(path: string) {
+	return findFiles('**/' + path.replace(/^App\//, 'app/'), null);
+}
 
 /**
  * locate files
@@ -25,71 +34,44 @@ export async function locate(document: vscode.TextDocument, range: vscode.Range)
 			if (uris.length !== 0) {
 				continue;
 			}
-			place.paths.set(path, await findFiles('**/' + path));
+			place.paths.set(path, await findPlaceFiles(path));
 		}
 		return place;
 	}
 
 	if (place.path) {
-		place.uris = await findFiles('**/' + place.path);
+		place.uris = await findPlaceFiles(place.path);
 		return place;
 	}
 }
 
-/**
- * fire a goto-symbol event after a file is opened
- *
- * @param   {Place}  place  [place description]
- *
- * @return  {void}
- */
-export function fireGotoSymbolEvent(place: Place): void {
-	if (!place.location) {
+export async function openLocation(args: OpenLocationArgs): Promise<void> {
+	if (!args.uris.length) {
+		await vscode.window.showWarningMessage(`Laravel Goto: no files found for ${args.path}.`);
 		return;
 	}
 
-	// dispose previous event
-	if (event) {
-		event.dispose();
-		event = null;
+	let uri = vscode.Uri.parse(args.uris[0]);
+	if (args.uris.length !== 1) {
+		const items = args.uris.map(value => {
+			const candidate = vscode.Uri.parse(value);
+			return { label: vscode.workspace.asRelativePath(candidate, true), description: candidate.fsPath, uri: candidate };
+		});
+		const selected = await vscode.window.showQuickPick(items, { placeHolder: `Select a file for ${args.path}` });
+		if (!selected) {
+			return;
+		}
+		uri = selected.uri;
 	}
-	event = vscode.window.onDidChangeActiveTextEditor(async e => {
-		if (null === event) {
-			return;
-		}
 
-		if (undefined === e) {
-			return;
-		}
-
-		const activePath = basename(e.document.uri.path);
-		if (basename(place.path) !== activePath) {
-			if (!place.paths) {
-				event.dispose();
-				return;
-			}
-
-			const paths = Array.from(place.paths.keys());
-			if (paths.every((path: string) => basename(path) !== activePath)) {
-				event.dispose();
-				return;
-			}
-		}
-
-
-
-		event.dispose();
-		// It's a controller method
-		if ('@' === place.location[0]) {
-			await vscode.commands.executeCommand('workbench.action.quickOpen', place.location);
-		} else {
-			let location = place.location;
-			if (place.locations?.has(activePath)) {
-				location = place.locations?.get(activePath) ?? '';
-			}
-			locateByLocation(e, location);
-		}
-	});
+	const document = await vscode.workspace.openTextDocument(uri);
+	const editor = await vscode.window.showTextDocument(document);
+	const location = args.locations?.[basename(uri.path)] ?? args.location;
+	if (location.startsWith('@')) {
+		await vscode.commands.executeCommand('workbench.action.quickOpen', location);
+	} else {
+		locateByLocation(editor, location);
+	}
 }
 
 /**

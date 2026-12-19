@@ -13,6 +13,9 @@ Quick navigation extension for Laravel projects. Jump to views, controllers, con
 
 **Method 2:** Select text → Right-click → Choose `Laravel Goto`
 
+When multiple files match, select the desired file from the list. If no file is
+found, Laravel Goto displays a warning.
+
 ## Features
 
 ### Views & Components
@@ -165,3 +168,14 @@ For direct method navigation when opening controllers, install one of these exte
 - [PHP Intelephense](https://marketplace.visualstudio.com/items?itemName=bmewburn.vscode-intelephense-client)
 
 ---
+
+## Testing
+
+Run `npm test` to execute the integration tests using the latest stable VS Code.
+Set `VSCODE_TEST_VERSION` to use a specific version instead:
+
+```sh
+VSCODE_VERSION=1.151.0 npm test
+```
+
+Downloaded versions are cached in `.vscode-test`.
