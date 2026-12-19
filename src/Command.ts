@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
-import { locate, fireGotoSymbolEvent } from './Locator';
-import { IOpenAllArgs } from './IOpenAllArgs';
+import { locate, openLocation } from './Locator';
 
 export default async (editor: vscode.TextEditor) => {
 	await locate(editor.document, editor.selection)
@@ -9,8 +8,6 @@ export default async (editor: vscode.TextEditor) => {
 			await vscode.window.showWarningMessage('Laravel Goto: unidentified string.');
 			return;
 		}
-
-		fireGotoSymbolEvent(place);
 
 		let uris = place.uris;
 		let path = place.path;
@@ -25,7 +22,11 @@ export default async (editor: vscode.TextEditor) => {
 
 			path = await vscode.window.showQuickPick(items) ?? '';
 			if (openAll === path) {
-				const arg = {location: place.location, files: fsPaths} as IOpenAllArgs;
+				const arg = {
+					location: place.location,
+					locations: Object.fromEntries(place.locations ?? []),
+					files: fsPaths,
+				};
 				await vscode.commands.executeCommand('extension.vscode-laravel-goto.new-window', arg);
 				return;
 			}
@@ -37,11 +38,11 @@ export default async (editor: vscode.TextEditor) => {
 			return;
 		}
 
-		if (1 === uris.length) {
-			await vscode.commands.executeCommand('vscode.open', vscode.Uri.file(uris[0].fsPath));
-			return;
-		}
-
-		await vscode.commands.executeCommand('workbench.action.quickOpen', path);
+		await openLocation({
+			path,
+			uris: uris.map(uri => uri.toString()),
+			location: place.location,
+			locations: Object.fromEntries(place.locations ?? []),
+		});
 	});
 };

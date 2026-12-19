@@ -38,8 +38,6 @@ export async function openAllFiles(content: vscode.ExtensionContext) {
 		return;
 	}
 
-	args.locations = new Map<string, string>(Object.entries(args.locations));
-
 	// if the opened file is not the first language file, return
 	const fsPath = vscode.window.activeTextEditor.document.uri.fsPath;
 	if (fsPath !== args.files[0]) {
@@ -73,6 +71,6 @@ export async function openAllFiles(content: vscode.ExtensionContext) {
  */
 function locateByFSPath(editor: vscode.TextEditor, args: IOpenAllArgs, fsPath: string): void {
 	const filename = basename(fsPath);
-	const location = args.locations.get(filename) ?? args.location;
+	const location = args.locations?.[filename] ?? args.location;
 	locateByLocation(editor, location);
 }

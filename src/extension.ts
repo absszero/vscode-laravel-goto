@@ -7,6 +7,7 @@ import { IOpenAllArgs} from './IOpenAllArgs';
 import { newWindow, openAllFiles } from './OpenCommand';
 import controllerCommand from './ControllerCommand';
 import logCommand from './LogCommand';
+import { openLocation, OpenLocationArgs } from './Locator';
 
 export async function activate(context: vscode.ExtensionContext) {
 	setDevMode(context.extensionMode);
@@ -16,6 +17,12 @@ export async function activate(context: vscode.ExtensionContext) {
 
 	const commandDispose = vscode.commands.registerTextEditorCommand('extension.vscode-laravel-goto', Command);
 	context.subscriptions.push(commandDispose);
+
+	const openLocationDispose = vscode.commands.registerCommand(
+		'extension.vscode-laravel-goto.open-location',
+		(args: OpenLocationArgs) => openLocation(args)
+	);
+	context.subscriptions.push(openLocationDispose);
 
 	const newWindowDispose = vscode.commands.registerCommand(
 		'extension.vscode-laravel-goto.new-window',

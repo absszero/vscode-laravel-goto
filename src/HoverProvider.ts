@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { locate, fireGotoSymbolEvent } from './Locator';
+import { locate } from './Locator';
 
 export class HoverProvider implements vscode.HoverProvider {
 	static documentFilter() {
@@ -17,19 +17,18 @@ export class HoverProvider implements vscode.HoverProvider {
 		return filter;
 	}
 
-	public async provideHover (document: vscode.TextDocument, position: vscode.Position) {
+	public async provideHover(document: vscode.TextDocument, position: vscode.Position) {
 		const range = new vscode.Range(position, position);
 		const place = await locate(document, range);
 		if (undefined === place) {
 			return;
 		}
 
-		fireGotoSymbolEvent(place);
-		let links = this.markdownUri(place.path, place.uris);
+		let links = this.markdownUri(place.path, place.uris, place.location, place.locations);
 		if (place.paths?.size) {
 			links = '';
 			for (const [path, uris] of place.paths) {
-				links += "- " + this.markdownUri(path, uris) + "\n";
+				links += "- " + this.markdownUri(path, uris, place.location, place.locations) + "\n";
 			}
 
 			const fsPaths = place.getUniquePaths();
@@ -44,16 +43,15 @@ export class HoverProvider implements vscode.HoverProvider {
 		return new vscode.Hover(contents);
 	}
 
-	private markdownUri(path: string, uris: vscode.Uri[]) {
-		let arg : string|vscode.Uri = path;
-		let command = 'workbench.action.quickOpen';
-		if (1 === uris.length) {
-			arg = vscode.Uri.file(uris[0].fsPath);
-			command = 'vscode.open';
-		}
-
+	private markdownUri(path: string, uris: vscode.Uri[], location: string, locations?: Map<string, string>) {
+		const arg = {
+			path,
+			uris: uris.map(uri => uri.toString()),
+			location,
+			locations: Object.fromEntries(locations ?? []),
+		};
 		const args = encodeURIComponent(JSON.stringify([arg]));
-		const commentCommandUri = vscode.Uri.parse(`command:${command}?${args}`);
+		const commentCommandUri = vscode.Uri.parse(`command:extension.vscode-laravel-goto.open-location?${args}`);
 		return `[${path}](${commentCommandUri.toString()})`;
 	}
 
