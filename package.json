@@ -45,11 +45,15 @@
 			},
 			{
 				"command": "extension.vscode-laravel-goto.controller",
-				"title": "Laravel Goto: Go to Controller via Uris"
+				"title": "Laravel Goto: Go to Controller via Routes"
 			},
 			{
 				"command": "extension.vscode-laravel-goto.log",
 				"title": "Laravel Goto: Go to Log File"
+			},
+			{
+				"command": "extension.vscode-laravel-goto.command",
+				"title": "Laravel Goto: Go to Command"
 			}
 		],
 		"menus": {

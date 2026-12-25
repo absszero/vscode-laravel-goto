@@ -3,10 +3,11 @@ import { HoverProvider } from './HoverProvider';
 import Command from './Command';
 import { Router } from './Router';
 import { setDevMode } from './LogManager';
-import { IOpenAllArgs} from './IOpenAllArgs';
+import { IOpenAllArgs } from './IOpenAllArgs';
 import { newWindow, openAllFiles } from './OpenCommand';
 import controllerCommand from './ControllerCommand';
 import logCommand from './LogCommand';
+import consoleCommand from './ConsoleCommand';
 import { openLocation, OpenLocationArgs } from './Locator';
 
 export async function activate(context: vscode.ExtensionContext) {
@@ -42,6 +43,12 @@ export async function activate(context: vscode.ExtensionContext) {
 		logCommand
 	);
 	context.subscriptions.push(logDispose);
+
+	const consoleDispose = vscode.commands.registerCommand(
+		'extension.vscode-laravel-goto.command',
+		consoleCommand
+	);
+	context.subscriptions.push(consoleDispose);
 
 	const router = new Router;
 	await router.update();

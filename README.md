@@ -74,7 +74,7 @@ Route::resource('photo', 'HelloController', ['only' => ['index', 'show']]);
 ![](doc/route.gif)
 
 #### URI-based Navigation
-Use command `Laravel Goto: Go to Controller via Uris` to browse all routes:
+Use command `Laravel Goto: Go to Controller via Routes` to browse all routes:
 
 ![](doc/go-to-controller.gif)
 
@@ -125,6 +125,8 @@ Open all matching language files with highlighting:
 
 #### Artisan Commands
 ![](doc/command.gif)
+
+You can also run `Laravel Goto: Go to Command` to browse all artisan commands.
 
 #### Path Helpers
 ```php
