@@ -212,7 +212,10 @@ suite('Finder Test Suite', () => {
 	test('command', async () => {
 		sinon.stub(Console.prototype, 'all').returns(new Promise((resolve) => {
 			const commands = new Map([
-				['app:say-hello', new Place({ path: 'SayHello.php', location: '', uris: [] })],
+				['app:say-hello', {
+					place: new Place({ path: 'SayHello.php', location: '', uris: [] }),
+					description: '',
+				}],
 			]);
 			resolve(commands);
 		}));

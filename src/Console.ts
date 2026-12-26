@@ -3,6 +3,11 @@ import { Place } from './Place';
 import { getFileContent, findFiles, class2path } from './Workspace';
 import { join, basename } from 'path';
 
+export interface ConsoleCommand {
+	place: Place;
+	description: string;
+}
+
 export class Console {
 	static kernelFilename = 'Console/Kernel.php';
 
@@ -10,10 +15,10 @@ export class Console {
 	/**
 	 * get all command places
 	 *
-	 * @return  {Promise<Map<string, Place>>}              [return description]
+	 * @return  {Promise<Map<string, ConsoleCommand>>}              [return description]
 	 */
-	public async all(): Promise<Map<string, Place>> {
-		let commands = new Map;
+	public async all(): Promise<Map<string, ConsoleCommand>> {
+		let commands = new Map<string, ConsoleCommand>;
 		const uris = await findFiles(join('**', Console.kernelFilename), 1);
 		if (uris.length === 0) {
 			return commands;
@@ -80,21 +85,33 @@ export class Console {
 		return '';
 	}
 
+	private getCommandDescription(content: string): string {
+		const pattern = /\$description\s*=\s*(?:'((?:\\[\s\S]|[^'\\])*)'|"((?:\\[\s\S]|[^"\\])*)")\s*;/;
+		const match = pattern.exec(content);
+		if (!match) {
+			return '';
+		}
+		if (match[1] !== undefined) {
+			return match[1].replace(/\\'/g, "'");
+		}
+		return match[2].replace(/\\"/g, '"');
+	}
+
 	/**
 	 * collect command signatures from command files
 	 *
 	 * @param   {Map<string, Uri>}    files  [files description]
 	 *
-	 * @return  {Place}                      [return description]
+	 * @return  {Map<string, ConsoleCommand>}                      [return description]
 	 */
-	private async collectFileCmds(files: Map<string, Uri>): Promise<Map<string, Place>> {
-		const commands = new Map;
+	private async collectFileCmds(files: Map<string, Uri>): Promise<Map<string, ConsoleCommand>> {
+		const commands = new Map<string, ConsoleCommand>;
 		for (const uri of files.values()) {
 			const content = await getFileContent(uri);
 			const signature = this.getCommandSignature(content);
 			if (signature) {
 				const place = new Place({ path: basename(uri.path), location: '', uris: [uri] });
-				commands.set(signature, place);
+				commands.set(signature, { place, description: this.getCommandDescription(content) });
 			}
 		}
 
@@ -106,8 +123,8 @@ export class Console {
 	 *
 	 * @return  {Promise<Map><string>}           [return description]
 	 */
-	private async collectRegisteredCmds(): Promise<Map<string, Place>> {
-		const commands = new Map;
+	private async collectRegisteredCmds(): Promise<Map<string, ConsoleCommand>> {
+		const commands = new Map<string, ConsoleCommand>;
 		const cmdAttrPattern = /\$commands\s*=\s*\[([^\]]+)/m;
 		const match = cmdAttrPattern.exec(this.consoleKernel);
 		if (!match) {
@@ -128,8 +145,8 @@ export class Console {
 			const content = await getFileContent(uris[0]);
 			const signature = this.getCommandSignature(content);
 			if (signature) {
-				const place = new Place({ path: filename, location: '', uris: [] });
-				commands.set(signature, place);
+				const place = new Place({ path: filename, location: '', uris: [uris[0]] });
+				commands.set(signature, { place, description: this.getCommandDescription(content) });
 			}
 		}
 

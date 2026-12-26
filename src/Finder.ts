@@ -341,7 +341,7 @@ export class Finder {
 			}
 			const found = commands.get(signature);
 			if (found) {
-				return found;
+				return found.place;
 			}
 		}
 
